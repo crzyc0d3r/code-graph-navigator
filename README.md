@@ -1,7 +1,8 @@
-# code-graph-navigator
+# Navigating code with a semantic graph
 
-A small, dependency-free demonstration of **why coding agents burn tokens
-finding where a change belongs, and how a semantic code graph fixes it**.
+Compare how much code an agent reads to locate a symbol with `grep` and with a semantic code graph. The demo runs without third-party dependencies.
+
+[Run the project](#running-it) · [Code map](#code-map)
 
 An agent armed only with `grep` has to open every file that contains a word,
 read enough context to decide whether each hit is the thing it was looking
@@ -140,24 +141,7 @@ only reads the finished `Graph`. `compare.py` combines `queries` with
 `textsearch` and turns both result sets into line ranges whose characters
 are counted by `textsearch.reading_cost`.
 
-```mermaid
-flowchart LR
-    SRC[".py files"] --> P["ast.parse (per file)"]
-    P --> C["_Collector<br/>nodes, defines, bindings, imports"]
-    C --> T["_Tables<br/>symbol tables"]
-    T --> S["_Symbols<br/>scope lookup, member lookup,<br/>type inference"]
-    P --> R["_Resolver<br/>calls / inherits / references"]
-    S --> R
-    C --> G[(Graph<br/>nodes + adjacency)]
-    R --> G
-    G --> Q["queries.py<br/>defs, refs, callers, impls,<br/>overrides, impact"]
-    Q --> CLI["cli.py query"]
-    SRC --> TS["textsearch.py<br/>grep + 40-line windows"]
-    TS --> CMP["compare.py<br/>reading-cost table"]
-    Q --> CMP
-    CMP --> CLI2["cli.py compare"]
-    G --> J["build --out graph.json"]
-```
+![Navigating code with a semantic graph · Architecture and data flow](docs/architecture.svg)
 
 ### How resolution works (best effort, no compiler)
 
